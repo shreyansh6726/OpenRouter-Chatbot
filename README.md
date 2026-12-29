@@ -17,9 +17,14 @@ the [OpenRouter](https://openrouter.ai/) API.
 
 ```text
 .
-├── backend/    # Express API and OpenRouter integration
-├── frontend/   # Create React App user interface
-└── render.yaml # Render configuration for the backend
+├── backend/          # Express API and OpenRouter integration
+│   ├── index.js      # Backend entry point
+│   ├── server.js     # Express application
+│   └── .env.example  # Backend environment template
+├── frontend/         # Create React App user interface
+│   ├── src/          # React components and styles
+│   └── .env.example  # Frontend environment template
+└── .gitignore
 ```
 
 ## Requirements
@@ -36,14 +41,13 @@ cd backend
 Copy-Item .env.example .env
 ```
 
-Set `OPEN_ROUTER_API` in `backend/.env`:
+Set `OPEN_ROUTER_API` in `backend/.env`. `CORS_ORIGINS` accepts a
+comma-separated list of allowed frontend origins:
 
 ```env
 OPEN_ROUTER_API=your_openrouter_api_key
 CORS_ORIGINS=http://localhost:3000
 ```
-
-`CORS_ORIGINS` accepts a comma-separated list of allowed frontend origins.
 
 Install dependencies and start the API:
 
@@ -65,23 +69,46 @@ In a second terminal:
 
 ```powershell
 cd frontend
+Copy-Item .env.example .env
 npm install
 npm start
 ```
 
 The frontend opens at `http://localhost:3000`. By default, it sends API
-requests to `http://localhost:5000`. To use another backend URL, create
-`frontend/.env` with:
+requests to `http://localhost:5000`. To use another backend URL, update
+`REACT_APP_API_URL` in `frontend/.env`:
 
 ```env
 REACT_APP_API_URL=https://your-backend.example.com
 ```
+
+Restart the React development server after changing an environment variable.
+Create React App exposes only variables that start with `REACT_APP_`.
 
 The frontend can also be built for production:
 
 ```powershell
 npm run build
 ```
+
+## Environment variables
+
+### Backend
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `OPEN_ROUTER_API` | Yes | OpenRouter API key used only by the backend |
+| `CORS_ORIGINS` | No | Comma-separated frontend origins; defaults to `http://localhost:3000` |
+| `PORT` | No | Backend listening port; defaults to `5000` |
+
+### Frontend
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `REACT_APP_API_URL` | No | Public backend base URL; defaults to `http://localhost:5000` |
+
+Use [frontend/.env.example](./frontend/.env.example) as the frontend template
+and [backend/.env.example](./backend/.env.example) as the backend template.
 
 ## API
 
@@ -118,12 +145,12 @@ data URL beginning with `data:image/` when an image is attached.
 
 ## Deployment
 
-The included [`render.yaml`](./render.yaml) configures the backend as a Render
-web service. Set these environment variables in Render:
+Deploy the backend as a Node.js web service and set these environment variables:
 
 - `OPEN_ROUTER_API`: your OpenRouter API key
 - `CORS_ORIGINS`: the deployed frontend origin, such as
   `https://your-frontend.example.com`
+- `PORT`: supplied by many hosting platforms, or `5000` for local use
 
 Build the frontend with `npm run build` and deploy the resulting `frontend/build`
 directory using your preferred static hosting provider. Set
